@@ -179,11 +179,47 @@ use_cohort_fixtures <- function(envir = globalenv()) {
   invisible(tblHyenas)
 }
 
+# --- Rank lookup fixture ------------------------------------------------------
+# A small rank table with two clans and two years, plus tblHyenas with pedigree
+# info so we can test the mother's-rank fallback for young cubs.
+#
+#   Ranks (tblFemaleRanks):
+#     talek 2010: mom1 (rank 5, stan_rank 0.5), mom2 (rank 8, stan_rank -0.2)
+#     talek 2011: mom1 (rank 4, stan_rank 0.6)
+#
+#   Pedigree (tblHyenas):
+#     mom1: female, born 2005-01-01, no mom
+#     mom2: female, born 2005-06-01, no mom
+#     cub1: born 2010-06-01, mom = mom1  (< 1.5y in 2010 and 2011)
+#     cub2: born 2009-01-01, mom = mom2  (> 1.5y by 2010-12-01)
+#     cub3: born 2010-09-01, mom = mom1  (< 1.5y in 2010)
+#     solo: born 2010-01-01, mom = NA    (no mom recorded)
+use_rank_fixtures <- function(envir = globalenv()) {
+  tblFemaleRanks <- data.frame(
+    clan      = c("talek", "talek", "talek"),
+    year      = c(2010, 2010, 2011),
+    id        = c("mom1", "mom2", "mom1"),
+    rank      = c(5, 8, 4),
+    stan_rank = c(0.5, -0.2, 0.6),
+    stringsAsFactors = FALSE
+  )
+  tblHyenas <- data.frame(
+    id        = c("mom1", "mom2", "cub1", "cub2", "cub3", "solo"),
+    mom       = c(NA,     NA,     "mom1", "mom2", "mom1", NA),
+    birthdate = as.Date(c("2005-01-01", "2005-06-01", "2010-06-01",
+                          "2009-01-01", "2010-09-01", "2010-01-01")),
+    stringsAsFactors = FALSE
+  )
+  assign("tblFemaleRanks", tblFemaleRanks, envir = envir)
+  assign("tblHyenas", tblHyenas, envir = envir)
+  invisible(tblFemaleRanks)
+}
+
 # Remove any fixtures we created so tests don't leak global state into each
 # other or into an interactive session.
 clear_fixtures <- function(names = c("tblHyenas", "tblClanMembership",
                                      "tblLifeHistory.wide", "tblHyenasPerSession",
-                                     "tblSessions"),
+                                     "tblSessions", "tblFemaleRanks"),
                            envir = globalenv()) {
   for (nm in names) {
     if (exists(nm, envir = envir, inherits = FALSE)) {
