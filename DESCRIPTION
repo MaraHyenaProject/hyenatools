@@ -26,8 +26,15 @@ Imports:
    httr,
    lubridate,
    igraph,
-   asnipe
+   asnipe,
+   stats,
+   utils
 Suggests:
     testthat (>= 3.0.0),
-    hyenadata
+    hyenadata,
+    shiny,
+    bslib,
+    leaflet,
+    data.table,
+    ggplot2
 Config/testthat/edition: 3
